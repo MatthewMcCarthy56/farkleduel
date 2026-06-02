@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useLayoutEffect, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import type { GameState, PlayerState } from "@/types/game";
 import type { Difficulty, ChallengeConstraint } from "@/types/campaign";
@@ -128,21 +128,6 @@ export default function GameBoard({
   const prevHumanScore = useRef<number | null>(null);
   const prevAiScore = useRef<number | null>(null);
   const aiTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const gameContentRef = useRef<HTMLDivElement>(null);
-
-  // Scale the game content to always fit the available height.
-  // Runs after every render (no dep array) so badge/win-screen changes are caught.
-  useLayoutEffect(() => {
-    const el = gameContentRef.current;
-    if (!el?.parentElement) return;
-    el.style.transform = "";
-    const natural = el.scrollHeight;
-    const available = el.parentElement.clientHeight;
-    el.style.transformOrigin = "top center";
-    if (natural > available && available > 80) {
-      el.style.transform = `scale(${Math.max(available / natural, 0.55)})`;
-    }
-  });
 
   function callOnGameEnd(won: boolean, hp: number) {
     if (gameEndCalledRef.current) return;
@@ -324,9 +309,9 @@ export default function GameBoard({
     : null;
 
   return (
-    <div className="gameboard-outer" style={{ display: "flex", gap: 14, width: "100%", maxWidth: 1060, margin: "0 auto", padding: "20px 16px", alignItems: "center", height: "100%" }}>
+    <div className="gameboard-outer" style={{ display: "flex", gap: 14, width: "100%", maxWidth: 1060, margin: "0 auto", padding: "20px 16px", alignItems: "center" }}>
       <div className="hide-on-mobile"><ScoringReference upgrades={scoringUpgrades} label="Your Scoring" /></div>
-      <div ref={gameContentRef} className="gameboard-column" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 18, flex: 1, minWidth: 0 }}>
+      <div className="gameboard-column" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 18, flex: 1, minWidth: 0 }}>
 
       {/* Scoreboards */}
       <div style={{ display: "flex", gap: 10, width: "100%" }}>

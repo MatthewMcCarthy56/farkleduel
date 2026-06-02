@@ -64,7 +64,7 @@ export default function DiceDraft({ options, onPick, nodeName, title, subtitle, 
         minHeight: "100%",
         width: "100%",
         display: "flex", flexDirection: "column",
-        alignItems: "center", justifyContent: "center",
+        alignItems: "center",
         padding: 20, gap: 24,
         boxSizing: "border-box",
       }}>

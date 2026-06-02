@@ -207,13 +207,6 @@ export default function CampaignClient() {
     return () => clearTimeout(t);
   }, [lastResult]);
 
-  // Prevent body scroll during battle
-  useEffect(() => {
-    if (view.kind === "game") {
-      document.body.style.overflow = "hidden";
-      return () => { document.body.style.overflow = ""; };
-    }
-  }, [view.kind]);
 
   useEffect(() => {
     const track =
@@ -458,11 +451,12 @@ export default function CampaignClient() {
           <motion.div key={`game-${currentNode.id}`}
             initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.2 }}
-            style={{ height: "100dvh", display: "flex", flexDirection: "column", overflow: "hidden" }}
           >
-            <div style={{ display: "flex", alignItems: "center", gap: 10, flexShrink: 0,
+            <div style={{
+              display: "flex", alignItems: "center", gap: 10,
               padding: "12px 20px", borderBottom: "1px solid rgba(255,255,255,0.06)",
-              maxWidth: 600, margin: "0 auto", width: "100%", boxSizing: "border-box" }}>
+              maxWidth: 600, margin: "0 auto", width: "100%", boxSizing: "border-box",
+            }}>
               <button onClick={() => setView({ kind: "map" })}
                 style={{ background: "none", border: "none",
                   color: "rgba(255,255,255,0.4)", cursor: "pointer",
@@ -488,21 +482,19 @@ export default function CampaignClient() {
               <SettingsModal compact />
             </div>
 
-            <div style={{ flex: 1, minHeight: 0, overflow: "hidden" }}>
-              <GameBoard
-                aiConfig={aiConfig}
-                loadout={(view as { loadout: CollectedDie[] }).loadout}
-                aiLoadout={pickAILoadout(currentNode.difficulty)}
-                playerHp={playerHp}
-                playerMaxHp={playerMaxHp}
-                enemyHp={currentNode.hp}
-                playerPowerUps={(view as { selectedPowerUps: PowerUpId[] }).selectedPowerUps}
-                aiPowerUp={pickAIPowerUp(currentNode.difficulty)}
-                scoringUpgrades={scoringUpgrades}
-                aiScoringUpgrades={currentNode ? AI_SCORING_UPGRADES[currentNode.difficulty] : undefined}
-                onGameEnd={handleGameEnd}
-              />
-            </div>
+            <GameBoard
+              aiConfig={aiConfig}
+              loadout={(view as { loadout: CollectedDie[] }).loadout}
+              aiLoadout={pickAILoadout(currentNode.difficulty)}
+              playerHp={playerHp}
+              playerMaxHp={playerMaxHp}
+              enemyHp={currentNode.hp}
+              playerPowerUps={(view as { selectedPowerUps: PowerUpId[] }).selectedPowerUps}
+              aiPowerUp={pickAIPowerUp(currentNode.difficulty)}
+              scoringUpgrades={scoringUpgrades}
+              aiScoringUpgrades={currentNode ? AI_SCORING_UPGRADES[currentNode.difficulty] : undefined}
+              onGameEnd={handleGameEnd}
+            />
           </motion.div>
         )}
 
