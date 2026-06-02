@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import type { RunModifier } from "@/types/runModifiers";
 
 interface Props {
@@ -29,12 +29,15 @@ export default function ModifierPicker({ options, onPick }: Props) {
         position: "fixed", inset: 0, zIndex: 70,
         background: "rgba(0,0,0,0.94)",
         backdropFilter: "blur(10px)",
-        display: "flex", flexDirection: "column",
-        alignItems: "center", justifyContent: "center",
-        padding: 24, gap: 28,
         overflowY: "auto",
       }}
     >
+      <div style={{
+        minHeight: "100%",
+        display: "flex", flexDirection: "column",
+        alignItems: "center", justifyContent: "center",
+        padding: "24px", gap: 28,
+      }}>
       {/* Header */}
       <motion.div
         initial={{ opacity: 0, y: -20 }}
@@ -75,6 +78,7 @@ export default function ModifierPicker({ options, onPick }: Props) {
                 overflow: "hidden",
                 transition: "border-color 0.2s, box-shadow 0.2s, background 0.2s",
                 textAlign: "left",
+                display: "flex", flexDirection: "column", justifyContent: "flex-start", alignItems: "stretch",
               }}
             >
               {/* Icon strip */}
@@ -100,25 +104,6 @@ export default function ModifierPicker({ options, onPick }: Props) {
                 </div>
               </div>
 
-              {/* Selected indicator */}
-              <AnimatePresence>
-                {isPicked && (
-                  <motion.div
-                    initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-                    style={{
-                      margin: "0 14px 14px",
-                      padding: "6px",
-                      background: `${mod.color}22`,
-                      border: `1px solid ${mod.color}55`,
-                      borderRadius: 8,
-                      textAlign: "center",
-                      fontSize: 12, fontWeight: 700, color: mod.color,
-                    }}
-                  >
-                    ✓ Selected
-                  </motion.div>
-                )}
-              </AnimatePresence>
             </motion.button>
           );
         })}
@@ -145,6 +130,7 @@ export default function ModifierPicker({ options, onPick }: Props) {
       >
         {confirmed ? "Loading…" : "Lock In Modifier →"}
       </motion.button>
+      </div>
     </motion.div>
   );
 }

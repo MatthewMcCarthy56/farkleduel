@@ -648,7 +648,7 @@ export default function GameBoard({
             )}
             {!isAITurn && humanPlayer.turnPhase === "selecting" && (
               <motion.div key="hints" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
-                <ScoringHints rolledDice={rolledDice} selectedDice={selectedDice} turnScore={humanPlayer.turnScore} />
+                <ScoringHints rolledDice={rolledDice} selectedDice={selectedDice} turnScore={humanPlayer.turnScore} scoringUpgrades={humanPlayer.scoringUpgrades} />
               </motion.div>
             )}
             {isBusting && (

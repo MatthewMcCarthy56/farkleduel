@@ -61,13 +61,30 @@ export default function ScoreBoard({ player, isActive, label, color = "#7c3aed",
       </div>
 
       {/* HP bar */}
-      <div style={{ height: 8, background: "rgba(255,255,255,0.07)", borderRadius: 999, overflow: "hidden", marginBottom: 14, position: "relative" }}>
+      <div style={{ height: 8, background: "rgba(255,255,255,0.07)", borderRadius: 999, overflow: "hidden", marginBottom: (player.barrierHp ?? 0) > 0 ? 6 : 14, position: "relative" }}>
         <motion.div
           animate={{ width: `${hpPct}%` }}
           transition={{ duration: 0.6, ease: "easeOut" }}
           style={{ height: "100%", background: `linear-gradient(90deg, ${hpColor}cc, ${hpColor})`, borderRadius: 999, boxShadow: `0 0 8px ${hpColor}88` }}
         />
       </div>
+
+      {/* Barrier HP */}
+      {(player.barrierHp ?? 0) > 0 && (
+        <div style={{ marginBottom: 10 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 3 }}>
+            <span style={{ fontSize: 10, color: "#10b981", fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase" }}>🛡️ Barrier</span>
+            <span style={{ fontSize: 11, fontWeight: 700, color: "#10b981" }}>{player.barrierHp!.toLocaleString()}</span>
+          </div>
+          <div style={{ height: 4, background: "rgba(16,185,129,0.15)", borderRadius: 999, overflow: "hidden" }}>
+            <motion.div
+              animate={{ width: `${Math.min(100, (player.barrierHp! / 1500) * 100)}%` }}
+              transition={{ duration: 0.5, ease: "easeOut" }}
+              style={{ height: "100%", background: "linear-gradient(90deg, #10b98199, #10b981)", borderRadius: 999 }}
+            />
+          </div>
+        </div>
+      )}
 
       {/* Banked / Bust — always reserves space */}
       <div style={{ borderTop: "1px solid rgba(255,255,255,0.07)", paddingTop: 10, position: "relative", visibility: player.turnPhase === "busted" || lastBanked > 0 ? "visible" : "hidden" }}>

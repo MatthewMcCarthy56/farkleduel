@@ -2,16 +2,17 @@
 
 import { motion } from "framer-motion";
 import { findScoringCombinations } from "@/lib/game-engine";
-import type { Die } from "@/types/game";
+import type { Die, ScoringUpgrades } from "@/types/game";
 
 interface Props {
   rolledDice: Die[];
   selectedDice: Die[];
   turnScore: number;
+  scoringUpgrades?: ScoringUpgrades;
 }
 
-export default function ScoringHints({ rolledDice, selectedDice, turnScore }: Props) {
-  const selectedScore = findScoringCombinations(selectedDice).reduce((s, c) => s + c.points, 0);
+export default function ScoringHints({ rolledDice, selectedDice, turnScore, scoringUpgrades }: Props) {
+  const selectedScore = findScoringCombinations(selectedDice, scoringUpgrades).reduce((s, c) => s + c.points, 0);
   const turnTotal = turnScore + selectedScore;
 
   if (rolledDice.length === 0) return null;

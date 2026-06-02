@@ -38,12 +38,15 @@ export default function PowerUpPicker({
         position: "fixed", inset: 0, zIndex: 60,
         background: "rgba(0,0,0,0.92)",
         backdropFilter: "blur(8px)",
-        display: "flex", flexDirection: "column",
-        alignItems: "center", justifyContent: "center",
-        padding: 24, gap: 28,
         overflowY: "auto",
       }}
     >
+      <div style={{
+        minHeight: "100%",
+        display: "flex", flexDirection: "column",
+        alignItems: "center", justifyContent: "center",
+        padding: "24px", gap: 28,
+      }}>
       {/* Header */}
       <motion.div
         initial={{ opacity: 0, y: -20 }}
@@ -87,6 +90,7 @@ export default function PowerUpPicker({
                 overflow: "hidden",
                 transition: "border-color 0.2s, box-shadow 0.2s, background 0.2s",
                 textAlign: "left",
+                display: "flex", flexDirection: "column", justifyContent: "flex-start", alignItems: "stretch",
               }}
             >
               {/* Rarity + type badge */}
@@ -122,25 +126,6 @@ export default function PowerUpPicker({
                 </div>
               </div>
 
-              {/* Selected indicator */}
-              <AnimatePresence>
-                {isPicked && (
-                  <motion.div
-                    initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-                    style={{
-                      margin: "0 14px 14px",
-                      padding: "6px",
-                      background: `${rarityColor}22`,
-                      border: `1px solid ${rarityColor}55`,
-                      borderRadius: 8,
-                      textAlign: "center",
-                      fontSize: 12, fontWeight: 700, color: rarityColor,
-                    }}
-                  >
-                    ✓ Selected
-                  </motion.div>
-                )}
-              </AnimatePresence>
             </motion.button>
           );
         })}
@@ -167,6 +152,7 @@ export default function PowerUpPicker({
       >
         {confirmed ? "Loading…" : confirmText}
       </motion.button>
+      </div>
     </motion.div>
   );
 }
