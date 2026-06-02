@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import type { GameState, PlayerState } from "@/types/game";
 import type { Difficulty, ChallengeConstraint } from "@/types/campaign";
@@ -45,7 +45,6 @@ interface Props {
   enemyHp?: number;
   playerPowerUps?: PowerUpId[];
   aiPowerUp?: PowerUpId;
-  roundLabel?: string;
   scoringUpgrades?: import("@/types/game").ScoringUpgrades;
   aiScoringUpgrades?: import("@/types/game").ScoringUpgrades;
   onGameEnd?: (playerWon: boolean, remainingPlayerHp: number) => void;
@@ -90,7 +89,6 @@ export default function GameBoard({
   enemyHp  = 10_000,
   playerPowerUps = [],
   aiPowerUp,
-  roundLabel,
   scoringUpgrades = {},
   aiScoringUpgrades = {},
   onGameEnd,
@@ -122,21 +120,29 @@ export default function GameBoard({
   const [lastHumanBanked, setLastHumanBanked] = useState(0);
   const [lastAiBanked, setLastAiBanked] = useState(0);
   const [hoveredInfo, setHoveredInfo] = useState<{ name: string; description: string; icon: string; color: string } | null>(null);
-  const [showSettings, setShowSettings] = useState(false);
   const [highlightScoringDice, setHighlightScoringDice] = useState(() => {
     try { return localStorage.getItem("farkle-highlight-scoring") !== "false"; }
     catch { return true; }
   });
 
-  useEffect(() => {
-    try { localStorage.setItem("farkle-highlight-scoring", String(highlightScoringDice)); }
-    catch {}
-  }, [highlightScoringDice]);
   const prevHumanScore = useRef<number | null>(null);
   const prevAiScore = useRef<number | null>(null);
-  // Ref holds the pending AI timer so we can cancel it if the game state
-  // changes before it fires (e.g. component unmounts).
   const aiTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const gameContentRef = useRef<HTMLDivElement>(null);
+
+  // Scale the game content to always fit the available height.
+  // Runs after every render (no dep array) so badge/win-screen changes are caught.
+  useLayoutEffect(() => {
+    const el = gameContentRef.current;
+    if (!el?.parentElement) return;
+    el.style.transform = "";
+    const natural = el.scrollHeight;
+    const available = el.parentElement.clientHeight;
+    el.style.transformOrigin = "top center";
+    if (natural > available && available > 80) {
+      el.style.transform = `scale(${Math.max(available / natural, 0.55)})`;
+    }
+  });
 
   function callOnGameEnd(won: boolean, hp: number) {
     if (gameEndCalledRef.current) return;
@@ -318,87 +324,9 @@ export default function GameBoard({
     : null;
 
   return (
-    <div style={{ display: "flex", gap: 14, width: "100%", maxWidth: 1060, margin: "0 auto", padding: "20px 16px", alignItems: "center" }}>
-      <ScoringReference upgrades={scoringUpgrades} label="Your Scoring" />
-      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 18, flex: 1, minWidth: 0 }}>
-
-      {/* Header */}
-      <div style={{ position: "relative", width: "100%", display: "flex", alignItems: "center", justifyContent: "center" }}>
-        <div style={{ textAlign: "center" }}>
-          <h1 style={{ fontSize: 28, fontWeight: 900, color: "#fff", margin: 0, letterSpacing: "-0.03em" }}>
-            🎲 Farkle
-          </h1>
-          {roundLabel && (
-            <p style={{ fontSize: 11, color: "rgba(255,255,255,0.4)", margin: "2px 0 0" }}>{roundLabel}</p>
-          )}
-        </div>
-
-        {/* Settings button */}
-        <button
-          onClick={() => setShowSettings(s => !s)}
-          style={{
-            position: "absolute", right: 0, top: "50%", transform: "translateY(-50%)",
-            background: showSettings ? "rgba(255,255,255,0.1)" : "transparent",
-            border: "1px solid rgba(255,255,255,0.15)",
-            borderRadius: 8, color: "rgba(255,255,255,0.55)", cursor: "pointer",
-            fontSize: 15, padding: "5px 8px", lineHeight: 1, transition: "background 0.15s",
-          }}
-          title="Settings"
-        >
-          ⚙️
-        </button>
-
-        {/* Settings dropdown */}
-        <AnimatePresence>
-          {showSettings && (
-            <>
-              <div
-                onClick={() => setShowSettings(false)}
-                style={{ position: "fixed", inset: 0, zIndex: 100 }}
-              />
-              <motion.div
-                initial={{ opacity: 0, y: -8, scale: 0.95 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: -8, scale: 0.95 }}
-                transition={{ duration: 0.15 }}
-                style={{
-                  position: "absolute", right: 0, top: "calc(100% + 8px)", zIndex: 101,
-                  background: "rgba(12, 8, 26, 0.97)",
-                  border: "1px solid rgba(255,255,255,0.12)",
-                  borderRadius: 12, padding: "12px 16px", minWidth: 230,
-                  boxShadow: "0 8px 24px rgba(0,0,0,0.55)",
-                }}
-              >
-                <div style={{ fontSize: 10, fontWeight: 700, color: "rgba(255,255,255,0.35)", letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: 12 }}>
-                  Settings
-                </div>
-                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16 }}>
-                  <div>
-                    <div style={{ fontSize: 13, color: "#fff", fontWeight: 600 }}>Highlight Scoring Dice</div>
-                    <div style={{ fontSize: 11, color: "rgba(255,255,255,0.38)", marginTop: 2 }}>Outline dice that can score</div>
-                  </div>
-                  <button
-                    onClick={() => setHighlightScoringDice(h => !h)}
-                    style={{
-                      width: 40, height: 22, borderRadius: 11, flexShrink: 0,
-                      background: highlightScoringDice ? "#10b981" : "rgba(255,255,255,0.15)",
-                      border: "none", cursor: "pointer", position: "relative",
-                      transition: "background 0.2s",
-                    }}
-                  >
-                    <span style={{
-                      position: "absolute", top: 3,
-                      left: highlightScoringDice ? 21 : 3,
-                      width: 16, height: 16, borderRadius: "50%",
-                      background: "#fff", transition: "left 0.2s", display: "block",
-                    }} />
-                  </button>
-                </div>
-              </motion.div>
-            </>
-          )}
-        </AnimatePresence>
-      </div>
+    <div className="gameboard-outer" style={{ display: "flex", gap: 14, width: "100%", maxWidth: 1060, margin: "0 auto", padding: "20px 16px", alignItems: "center", height: "100%" }}>
+      <div className="hide-on-mobile"><ScoringReference upgrades={scoringUpgrades} label="Your Scoring" /></div>
+      <div ref={gameContentRef} className="gameboard-column" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 18, flex: 1, minWidth: 0 }}>
 
       {/* Scoreboards */}
       <div style={{ display: "flex", gap: 10, width: "100%" }}>
@@ -484,6 +412,7 @@ export default function GameBoard({
         <motion.div
           animate={{ opacity: isAITurn ? 1 : 0.55, scale: isAITurn ? 1 : 0.97 }}
           transition={{ duration: 0.3 }}
+          className="gameboard-ai-area"
           style={{ width: "100%", background: "rgba(255,255,255,0.025)", border: "1px solid rgba(255,255,255,0.06)", borderRadius: 16, padding: "14px 16px", display: "flex", flexDirection: "column", gap: 10 }}
         >
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
@@ -534,7 +463,7 @@ export default function GameBoard({
 
       {/* ── Human dice area ── */}
       {!isGameOver && (
-        <div style={{ position: "relative", width: "100%", background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 18, padding: "20px 16px", display: "flex", flexDirection: "column", gap: 14 }}>
+        <div className="gameboard-human-area" style={{ position: "relative", width: "100%", background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 18, padding: "20px 16px", display: "flex", flexDirection: "column", gap: 14 }}>
 
           {/* Turn indicator */}
           <AnimatePresence mode="wait">
@@ -632,7 +561,7 @@ export default function GameBoard({
           </div>
 
           {/* Phase messages / scoring hints — fixed height so buttons don't shift */}
-          <div style={{ minHeight: 48, display: "flex", alignItems: "center", justifyContent: "center" }}>
+          <div className="gameboard-hints" style={{ minHeight: 48, display: "flex", alignItems: "center", justifyContent: "center" }}>
           <AnimatePresence mode="wait">
             {isAITurn && (
               <motion.p key="ai-msg" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
@@ -728,7 +657,7 @@ export default function GameBoard({
       )}
 
       {/* Hover description bar — outer div holds fixed height, inner card is absolute so it never shifts layout */}
-      <div style={{ width: "100%", height: 62, position: "relative" }}>
+      <div className="gameboard-hover-bar" style={{ width: "100%", height: 62, position: "relative" }}>
         <AnimatePresence>
           {hoveredInfo && (
             <motion.div
@@ -768,7 +697,7 @@ export default function GameBoard({
       </div>
 
       </div>
-      <ScoringReference upgrades={aiScoringUpgrades} label={`${aiName} Scoring`} />
+      <div className="hide-on-mobile"><ScoringReference upgrades={aiScoringUpgrades} label={`${aiName} Scoring`} /></div>
     </div>
   );
 }

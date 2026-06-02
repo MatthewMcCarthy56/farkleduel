@@ -41,11 +41,13 @@ export default function PowerUpPicker({
         overflowY: "auto",
       }}
     >
-      <div style={{
+      <div className="picker-inner" style={{
         minHeight: "100%",
+        width: "100%",
         display: "flex", flexDirection: "column",
         alignItems: "center", justifyContent: "center",
         padding: "24px", gap: 28,
+        boxSizing: "border-box",
       }}>
       {/* Header */}
       <motion.div
@@ -54,17 +56,17 @@ export default function PowerUpPicker({
         transition={{ delay: 0.1 }}
         style={{ textAlign: "center" }}
       >
-        <div style={{ fontSize: 48, marginBottom: 10 }}>⚡</div>
-        <h2 style={{ fontSize: 28, fontWeight: 900, color: "#fff", margin: 0 }}>
+        <div className="picker-header-icon" style={{ fontSize: 48, marginBottom: 10 }}>⚡</div>
+        <h2 className="picker-title" style={{ fontSize: 28, fontWeight: 900, color: "#fff", margin: 0 }}>
           {title}
         </h2>
-        <p style={{ fontSize: 13, color: "rgba(255,255,255,0.4)", margin: "8px 0 0" }}>
+        <p className="picker-subtitle" style={{ fontSize: 13, color: "rgba(255,255,255,0.4)", margin: "8px 0 0" }}>
           {subtitle}
         </p>
       </motion.div>
 
       {/* Cards */}
-      <div style={{ display: "flex", gap: 14, flexWrap: "wrap", justifyContent: "center" }}>
+      <div style={{ display: "flex", gap: 14, flexWrap: "wrap", justifyContent: "center", width: "100%", padding: "0 4px" }}>
         {options.map((id, i) => {
           const def = getPowerUpDef(id);
           const isPicked = picked === id;
@@ -80,7 +82,7 @@ export default function PowerUpPicker({
               whileTap={!confirmed ? { scale: 0.96 } : undefined}
               onClick={() => !confirmed && setPicked(id)}
               style={{
-                width: 200,
+                width: "min(200px, calc(50% - 7px))",
                 borderRadius: 18,
                 background: isPicked ? `${rarityColor}15` : "rgba(255,255,255,0.04)",
                 border: `2px solid ${isPicked ? rarityColor : "rgba(255,255,255,0.1)"}`,

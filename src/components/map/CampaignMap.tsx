@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useRef, useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import type { CampaignState, MapNode, NodeStatus } from "@/types/campaign";
 import { DIFFICULTY_COLOR, DIFFICULTY_LABEL, nodeColor } from "@/types/campaign";
@@ -70,7 +70,19 @@ export default function CampaignMap({
   onSelectNode, onReset,
 }: Props) {
   const [hovered, setHovered] = useState<string | null>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
   const nodes = campaign.map;
+
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const saved = sessionStorage.getItem("farkle-map-scroll");
+    if (saved) el.scrollLeft = Number(saved);
+  }, []);
+
+  function handleScroll(e: React.UIEvent<HTMLDivElement>) {
+    sessionStorage.setItem("farkle-map-scroll", String(e.currentTarget.scrollLeft));
+  }
 
   const edges = useMemo(() => buildEdges(nodes), [nodes]);
 
@@ -87,7 +99,7 @@ export default function CampaignMap({
     }}>
 
       {/* Header */}
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%" }}>
+      <div className="campaign-map-header" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%" }}>
         <div>
           <h1 style={{ fontSize: 28, fontWeight: 900, color: "#fff", margin: 0, letterSpacing: "-0.03em" }}>
             🗺️ Campaign Map
@@ -97,7 +109,7 @@ export default function CampaignMap({
             {isAllDone && " — 🏆 Campaign complete!"}
           </p>
         </div>
-        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+        <div className="campaign-header-right" style={{ display: "flex", alignItems: "center", gap: 8 }}>
           <InventoryModal
             collection={collection}
             loadout={loadout}
@@ -107,15 +119,15 @@ export default function CampaignMap({
             playerHp={playerHp}
             playerMaxHp={playerMaxHp}
           />
-          <SettingsModal />
           <ReferenceGuide />
-          <div style={{
+          <SettingsModal />
+          <div className="campaign-coins" style={{
             display: "flex", alignItems: "center", gap: 6,
             background: "rgba(245,158,11,0.12)", border: "1px solid rgba(245,158,11,0.35)",
             borderRadius: 12, padding: "8px 14px",
           }}>
             <span style={{ fontSize: 18 }}>🪙</span>
-            <span style={{ fontSize: 18, fontWeight: 900, color: "#f59e0b" }}>
+            <span className="campaign-coins-amount" style={{ fontSize: 18, fontWeight: 900, color: "#f59e0b" }}>
               {coins.toLocaleString()}
             </span>
           </div>
@@ -132,13 +144,17 @@ export default function CampaignMap({
       </div>
 
       {/* Map scroll container */}
-      <div style={{
-        width: "100%",
-        overflowX: "auto",
-        overflowY: "hidden",
-        borderRadius: 18,
-        border: "1px solid rgba(255,255,255,0.07)",
-      }}>
+      <div
+        ref={scrollRef}
+        onScroll={handleScroll}
+        style={{
+          width: "100%",
+          overflowX: "auto",
+          overflowY: "hidden",
+          borderRadius: 18,
+          border: "1px solid rgba(255,255,255,0.07)",
+        }}
+      >
         {/* Canvas — 2800 × 520px for the larger map */}
         <div style={{
           position: "relative",

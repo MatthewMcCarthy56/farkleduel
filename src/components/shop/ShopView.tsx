@@ -153,12 +153,13 @@ export default function ShopView({ coins, powerUpCollection, scoringUpgrades = {
         alignItems: "center",
         padding: "20px 16px 16px",
         overflow: "hidden",
+        gap: 16,
       }}
     >
       {/* Header */}
       <motion.div
         initial={{ opacity: 0, y: -16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.08 }}
-        style={{ textAlign: "center", flexShrink: 0, marginBottom: 16 }}
+        style={{ textAlign: "center", flexShrink: 0 }}
       >
         <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 10 }}>
           <span style={{ fontSize: 28 }}>🏪</span>
@@ -177,43 +178,49 @@ export default function ShopView({ coins, powerUpCollection, scoringUpgrades = {
         </div>
       </motion.div>
 
-      {/* Tabs */}
-      <div style={{
-        display: "flex", gap: 6, flexShrink: 0, marginBottom: 16,
-        background: "rgba(255,255,255,0.05)",
-        borderRadius: 14, padding: 4,
-      }}>
-        {TABS.map(tab => (
-          <button
-            key={tab.id}
-            onClick={() => setActiveTab(tab.id)}
-            style={{
-              padding: "7px 16px",
-              borderRadius: 10,
-              border: "none",
-              background: activeTab === tab.id ? "rgba(255,255,255,0.14)" : "transparent",
-              color: activeTab === tab.id ? "#fff" : "rgba(255,255,255,0.4)",
-              fontWeight: 700, fontSize: 13,
-              cursor: "pointer",
-              transition: "all 0.15s",
-              outline: activeTab === tab.id ? "1px solid rgba(255,255,255,0.15)" : "none",
-            }}
-          >
-            {tab.icon} {tab.label}
-          </button>
-        ))}
-      </div>
+      {/* Tabs + scrollable content — grouped so tabs sit right above the cards */}
+      <div style={{ flex: 1, width: "100%", maxWidth: 800, minHeight: 0, display: "flex", flexDirection: "column", gap: 12 }}>
 
-      {/* Tab content */}
-      <div style={{ flex: 1, width: "100%", maxWidth: 800, minHeight: 0, overflow: "hidden" }}>
+        {/* Tabs */}
+        <div style={{
+          display: "flex", gap: 8, flexShrink: 0,
+          background: "rgba(255,255,255,0.05)",
+          borderRadius: 16, padding: 6,
+          alignSelf: "center",
+        }}>
+          {TABS.map(tab => (
+            <button
+              key={tab.id}
+              className="shop-tab-btn"
+              onClick={() => setActiveTab(tab.id)}
+              style={{
+                padding: "10px 22px",
+                borderRadius: 12,
+                border: "none",
+                background: activeTab === tab.id ? "rgba(255,255,255,0.14)" : "transparent",
+                color: activeTab === tab.id ? "#fff" : "rgba(255,255,255,0.4)",
+                fontWeight: 700, fontSize: 15,
+                cursor: "pointer",
+                transition: "all 0.15s",
+                outline: activeTab === tab.id ? "1px solid rgba(255,255,255,0.15)" : "none",
+                whiteSpace: "nowrap",
+              }}
+            >
+              {tab.icon} <span className="shop-tab-text">{tab.label}</span>
+            </button>
+          ))}
+        </div>
+
+        {/* Scrollable content — y-offset removed from animation to prevent scrollbar flash */}
+        <div className="shop-content" style={{ flex: 1, minHeight: 0, overflowY: "auto" }}>
         <AnimatePresence mode="wait">
           <motion.div
             key={activeTab}
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
             transition={{ duration: 0.15 }}
-            style={{ height: "100%", display: "flex", flexDirection: "column" }}
+            style={{ display: "flex", flexDirection: "column", minHeight: "100%" }}
           >
 
             {/* ── Dice Tab ── */}
@@ -517,6 +524,7 @@ export default function ShopView({ coins, powerUpCollection, scoringUpgrades = {
 
           </motion.div>
         </AnimatePresence>
+        </div>
       </div>
 
       {/* Leave button */}
@@ -528,7 +536,7 @@ export default function ShopView({ coins, powerUpCollection, scoringUpgrades = {
         whileHover={{ scale: 1.04 }}
         whileTap={{ scale: 0.96 }}
         style={{
-          marginTop: 14, flexShrink: 0,
+          flexShrink: 0,
           padding: "10px 36px",
           background: "rgba(255,255,255,0.08)",
           color: "rgba(255,255,255,0.7)",

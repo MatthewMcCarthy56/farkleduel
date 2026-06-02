@@ -17,6 +17,7 @@ import { soundEngine } from "@/lib/sound";
 import { musicEngine } from "@/lib/music";
 import ReferenceGuide from "@/components/ReferenceGuide";
 import InventoryModal from "@/components/InventoryModal";
+import SettingsModal from "@/components/SettingsModal";
 import { MODIFIER_POOL, getModifierDef } from "@/types/runModifiers";
 import ModifierPicker from "@/components/modifiers/ModifierPicker";
 
@@ -200,13 +201,19 @@ export default function CampaignClient() {
   );
   const [view, setView] = useState<View>({ kind: "map" });
   const [lastResult, setLastResult] = useState<{ won: boolean; node: MapNode } | null>(null);
-  const [isMuted, setIsMuted] = useState(false);
-
   useEffect(() => {
     if (!lastResult) return;
     const t = setTimeout(() => setLastResult(null), 3500);
     return () => clearTimeout(t);
   }, [lastResult]);
+
+  // Prevent body scroll during battle
+  useEffect(() => {
+    if (view.kind === "game") {
+      document.body.style.overflow = "hidden";
+      return () => { document.body.style.overflow = ""; };
+    }
+  }, [view.kind]);
 
   useEffect(() => {
     const track =
@@ -451,10 +458,11 @@ export default function CampaignClient() {
           <motion.div key={`game-${currentNode.id}`}
             initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.2 }}
+            style={{ height: "100dvh", display: "flex", flexDirection: "column", overflow: "hidden" }}
           >
-            <div style={{ display: "flex", alignItems: "center", gap: 10,
+            <div style={{ display: "flex", alignItems: "center", gap: 10, flexShrink: 0,
               padding: "12px 20px", borderBottom: "1px solid rgba(255,255,255,0.06)",
-              maxWidth: 600, margin: "0 auto" }}>
+              maxWidth: 600, margin: "0 auto", width: "100%", boxSizing: "border-box" }}>
               <button onClick={() => setView({ kind: "map" })}
                 style={{ background: "none", border: "none",
                   color: "rgba(255,255,255,0.4)", cursor: "pointer",
@@ -462,15 +470,11 @@ export default function CampaignClient() {
                 ← Map
               </button>
               <span style={{ fontSize: 18 }}>{currentNode.icon}</span>
-              <div style={{ flex: 1 }}>
-                <div style={{ fontSize: 13, fontWeight: 700, color: "#fff" }}>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ fontSize: 13, fontWeight: 700, color: "#fff", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                   {currentNode.name}
                 </div>
-                <div style={{ fontSize: 11, color: DIFFICULTY_COLOR[currentNode.difficulty] }}>
-                  vs {currentNode.aiName} · ❤️ {currentNode.hp} HP
-                </div>
               </div>
-              <ReferenceGuide />
               <InventoryModal
                 collection={collection}
                 loadout={(view as { loadout?: CollectedDie[] }).loadout ?? loadout}
@@ -480,39 +484,25 @@ export default function CampaignClient() {
                 playerHp={playerHp}
                 playerMaxHp={playerMaxHp}
               />
-              <motion.button
-                onClick={() => { const on = soundEngine.toggleMute(); musicEngine.setMuted(!on); setIsMuted(!on); }}
-                whileHover={{ scale: 1.1 }}
-                whileTap={{ scale: 0.9 }}
-                title={isMuted ? "Unmute" : "Mute"}
-                style={{
-                  background: "rgba(255,255,255,0.07)",
-                  border: "1px solid rgba(255,255,255,0.12)",
-                  borderRadius: 8,
-                  color: isMuted ? "rgba(255,255,255,0.3)" : "rgba(255,255,255,0.7)",
-                  fontSize: 16, width: 32, height: 32,
-                  cursor: "pointer", display: "flex",
-                  alignItems: "center", justifyContent: "center", flexShrink: 0,
-                }}
-              >
-                {isMuted ? "🔇" : "🔊"}
-              </motion.button>
+              <ReferenceGuide />
+              <SettingsModal compact />
             </div>
 
-            <GameBoard
-              aiConfig={aiConfig}
-              loadout={(view as { loadout: CollectedDie[] }).loadout}
-              aiLoadout={pickAILoadout(currentNode.difficulty)}
-              playerHp={playerHp}
-              playerMaxHp={playerMaxHp}
-              enemyHp={currentNode.hp}
-              playerPowerUps={(view as { selectedPowerUps: PowerUpId[] }).selectedPowerUps}
-              aiPowerUp={pickAIPowerUp(currentNode.difficulty)}
-              roundLabel={`${currentNode.name} · vs ${currentNode.aiName}`}
-              scoringUpgrades={scoringUpgrades}
-              aiScoringUpgrades={currentNode ? AI_SCORING_UPGRADES[currentNode.difficulty] : undefined}
-              onGameEnd={handleGameEnd}
-            />
+            <div style={{ flex: 1, minHeight: 0, overflow: "hidden" }}>
+              <GameBoard
+                aiConfig={aiConfig}
+                loadout={(view as { loadout: CollectedDie[] }).loadout}
+                aiLoadout={pickAILoadout(currentNode.difficulty)}
+                playerHp={playerHp}
+                playerMaxHp={playerMaxHp}
+                enemyHp={currentNode.hp}
+                playerPowerUps={(view as { selectedPowerUps: PowerUpId[] }).selectedPowerUps}
+                aiPowerUp={pickAIPowerUp(currentNode.difficulty)}
+                scoringUpgrades={scoringUpgrades}
+                aiScoringUpgrades={currentNode ? AI_SCORING_UPGRADES[currentNode.difficulty] : undefined}
+                onGameEnd={handleGameEnd}
+              />
+            </div>
           </motion.div>
         )}
 

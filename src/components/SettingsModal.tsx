@@ -2,6 +2,8 @@
 
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { soundEngine } from "@/lib/sound";
+import { musicEngine } from "@/lib/music";
 
 function Toggle({ on, onToggle }: { on: boolean; onToggle: () => void }) {
   return (
@@ -45,7 +47,7 @@ function SettingRow({ label, description, on, onToggle }: {
   );
 }
 
-export default function SettingsModal() {
+export default function SettingsModal({ compact = false }: { compact?: boolean }) {
   const [open, setOpen] = useState(false);
 
   const [highlightScoring, setHighlightScoring] = useState(() => {
@@ -53,40 +55,66 @@ export default function SettingsModal() {
     catch { return true; }
   });
 
+  const [muted, setMuted] = useState(() => soundEngine.muted);
+
   useEffect(() => {
     try { localStorage.setItem("farkle-highlight-scoring", String(highlightScoring)); }
     catch {}
   }, [highlightScoring]);
 
+  function toggleMute() {
+    const soundOn = soundEngine.toggleMute();
+    musicEngine.setMuted(!soundOn);
+    setMuted(!soundOn);
+  }
+
   return (
     <>
-      <button
-        onClick={() => setOpen(true)}
-        style={{
-          background: "rgba(255,255,255,0.06)",
-          border: "1px solid rgba(255,255,255,0.14)",
-          borderRadius: 10,
-          color: "rgba(255,255,255,0.75)",
-          cursor: "pointer",
-          fontSize: 13,
-          fontWeight: 600,
-          padding: "7px 13px",
-          display: "flex",
-          alignItems: "center",
-          gap: 6,
-          transition: "background 0.15s, border-color 0.15s",
-        }}
-        onMouseEnter={e => {
-          (e.currentTarget as HTMLButtonElement).style.background = "rgba(255,255,255,0.1)";
-          (e.currentTarget as HTMLButtonElement).style.borderColor = "rgba(255,255,255,0.25)";
-        }}
-        onMouseLeave={e => {
-          (e.currentTarget as HTMLButtonElement).style.background = "rgba(255,255,255,0.06)";
-          (e.currentTarget as HTMLButtonElement).style.borderColor = "rgba(255,255,255,0.14)";
-        }}
-      >
-        ⚙️ Settings
-      </button>
+      {compact ? (
+        <button
+          onClick={() => setOpen(true)}
+          title="Settings"
+          style={{
+            background: "rgba(255,255,255,0.07)",
+            border: "1px solid rgba(255,255,255,0.12)",
+            borderRadius: 8,
+            color: "rgba(255,255,255,0.7)",
+            fontSize: 16, width: 32, height: 32,
+            cursor: "pointer", display: "flex",
+            alignItems: "center", justifyContent: "center", flexShrink: 0,
+          }}
+        >
+          ⚙️
+        </button>
+      ) : (
+        <button
+          onClick={() => setOpen(true)}
+          style={{
+            background: "rgba(255,255,255,0.06)",
+            border: "1px solid rgba(255,255,255,0.14)",
+            borderRadius: 10,
+            color: "rgba(255,255,255,0.75)",
+            cursor: "pointer",
+            fontSize: 13,
+            fontWeight: 600,
+            padding: "7px 13px",
+            display: "flex",
+            alignItems: "center",
+            gap: 6,
+            transition: "background 0.15s, border-color 0.15s",
+          }}
+          onMouseEnter={e => {
+            (e.currentTarget as HTMLButtonElement).style.background = "rgba(255,255,255,0.1)";
+            (e.currentTarget as HTMLButtonElement).style.borderColor = "rgba(255,255,255,0.25)";
+          }}
+          onMouseLeave={e => {
+            (e.currentTarget as HTMLButtonElement).style.background = "rgba(255,255,255,0.06)";
+            (e.currentTarget as HTMLButtonElement).style.borderColor = "rgba(255,255,255,0.14)";
+          }}
+        >
+          ⚙️ Settings
+        </button>
+      )}
 
       <AnimatePresence>
         {open && (
@@ -161,6 +189,21 @@ export default function SettingsModal() {
                   description="Outline dice that can contribute to a score this roll"
                   on={highlightScoring}
                   onToggle={() => setHighlightScoring(v => !v)}
+                />
+
+                <div style={{
+                  fontSize: 10, fontWeight: 700, color: "rgba(255,255,255,0.3)",
+                  letterSpacing: "0.1em", textTransform: "uppercase",
+                  padding: "16px 0 4px",
+                }}>
+                  Audio
+                </div>
+
+                <SettingRow
+                  label="Mute Sound"
+                  description="Silence all sound effects and music"
+                  on={muted}
+                  onToggle={toggleMute}
                 />
               </div>
             </motion.div>

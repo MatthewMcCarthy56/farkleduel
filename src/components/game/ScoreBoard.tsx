@@ -23,6 +23,7 @@ export default function ScoreBoard({ player, isActive, label, color = "#7c3aed",
           : { borderColor: "rgba(255,255,255,0.08)", backgroundColor: "rgba(255,255,255,0.02)" }
       }
       transition={{ duration: 0.3 }}
+      className="scoreboard-card"
       style={{ borderWidth: 2, borderStyle: "solid", borderRadius: 18, padding: "16px 18px", flex: 1, position: "relative", overflow: "hidden" }}
     >
       {/* Active glow */}
@@ -52,6 +53,7 @@ export default function ScoreBoard({ player, isActive, label, color = "#7c3aed",
           initial={{ scale: 1.35, color: hpColor }}
           animate={{ scale: 1, color: hpColor }}
           transition={{ type: "spring", stiffness: 380, damping: 18 }}
+          className="scoreboard-hp-value"
           style={{ fontSize: 30, fontWeight: 900, lineHeight: 1, fontVariantNumeric: "tabular-nums" }}
         >
           {player.hp.toLocaleString()}

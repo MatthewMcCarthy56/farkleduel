@@ -32,11 +32,13 @@ export default function ModifierPicker({ options, onPick }: Props) {
         overflowY: "auto",
       }}
     >
-      <div style={{
+      <div className="picker-inner" style={{
         minHeight: "100%",
+        width: "100%",
         display: "flex", flexDirection: "column",
         alignItems: "center", justifyContent: "center",
         padding: "24px", gap: 28,
+        boxSizing: "border-box",
       }}>
       {/* Header */}
       <motion.div
@@ -45,17 +47,17 @@ export default function ModifierPicker({ options, onPick }: Props) {
         transition={{ delay: 0.08 }}
         style={{ textAlign: "center" }}
       >
-        <div style={{ fontSize: 48, marginBottom: 10 }}>🌀</div>
-        <h2 style={{ fontSize: 28, fontWeight: 900, color: "#fff", margin: 0 }}>
+        <div className="picker-header-icon" style={{ fontSize: 48, marginBottom: 10 }}>🌀</div>
+        <h2 className="picker-title" style={{ fontSize: 28, fontWeight: 900, color: "#fff", margin: 0 }}>
           Choose Your Run Modifier
         </h2>
-        <p style={{ fontSize: 13, color: "rgba(255,255,255,0.4)", margin: "8px 0 0" }}>
+        <p className="picker-subtitle" style={{ fontSize: 13, color: "rgba(255,255,255,0.4)", margin: "8px 0 0" }}>
           This rule applies for the entire run — choose wisely.
         </p>
       </motion.div>
 
       {/* Cards */}
-      <div style={{ display: "flex", gap: 16, flexWrap: "wrap", justifyContent: "center" }}>
+      <div style={{ display: "flex", gap: 16, flexWrap: "wrap", justifyContent: "center", width: "100%", padding: "0 4px" }}>
         {options.map((mod, i) => {
           const isPicked = picked === mod.id;
           return (
@@ -68,7 +70,7 @@ export default function ModifierPicker({ options, onPick }: Props) {
               whileTap={!confirmed ? { scale: 0.96 } : undefined}
               onClick={() => !confirmed && setPicked(mod.id)}
               style={{
-                width: 210,
+                width: "min(210px, calc(50% - 8px))",
                 borderRadius: 18,
                 background: isPicked ? `${mod.color}18` : "rgba(255,255,255,0.04)",
                 border: `2px solid ${isPicked ? mod.color : "rgba(255,255,255,0.1)"}`,

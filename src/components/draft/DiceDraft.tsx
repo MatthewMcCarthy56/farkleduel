@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { motion } from "framer-motion";
 import type { CollectedDie } from "@/types/dice";
 import { getDieDef } from "@/types/dice";
 import { RARITY_COLOR, RARITY_LABEL } from "@/types/game";
@@ -57,11 +57,17 @@ export default function DiceDraft({ options, onPick, nodeName, title, subtitle, 
         position: "fixed", inset: 0, zIndex: 50,
         background: "rgba(0,0,0,0.85)",
         backdropFilter: "blur(6px)",
+        overflowY: "auto",
+      }}
+    >
+      <div className="picker-inner" style={{
+        minHeight: "100%",
+        width: "100%",
         display: "flex", flexDirection: "column",
         alignItems: "center", justifyContent: "center",
         padding: 20, gap: 24,
-      }}
-    >
+        boxSizing: "border-box",
+      }}>
       {/* Header */}
       <motion.div
         initial={{ opacity: 0, y: -16 }}
@@ -74,16 +80,16 @@ export default function DiceDraft({ options, onPick, nodeName, title, subtitle, 
             Victory! — {nodeName}
           </div>
         )}
-        <h2 style={{ fontSize: 26, fontWeight: 900, color: "#fde047", margin: 0 }}>
+        <h2 className="picker-title" style={{ fontSize: 26, fontWeight: 900, color: "#fde047", margin: 0 }}>
           {title ?? "🎁 Choose Your Reward"}
         </h2>
-        <p style={{ fontSize: 13, color: "rgba(255,255,255,0.45)", margin: "6px 0 0" }}>
+        <p className="picker-subtitle" style={{ fontSize: 13, color: "rgba(255,255,255,0.45)", margin: "6px 0 0" }}>
           {subtitle ?? "Pick 1 die to add to your collection"}
         </p>
       </motion.div>
 
       {/* Cards */}
-      <div style={{ display: "flex", gap: 14, flexWrap: "wrap", justifyContent: "center" }}>
+      <div style={{ display: "flex", gap: 14, flexWrap: "wrap", justifyContent: "center", width: "100%", padding: "0 4px" }}>
         {options.map((cd, i) => {
           const def = getDieDef(cd.tier, cd.level);
           const color = RARITY_COLOR[cd.rarity];
@@ -99,7 +105,7 @@ export default function DiceDraft({ options, onPick, nodeName, title, subtitle, 
               whileTap={!confirmed ? { scale: 0.97 } : undefined}
               onClick={() => handlePick(cd.uid)}
               style={{
-                width: 180,
+                width: "min(180px, calc(50% - 7px))",
                 borderRadius: 18,
                 background: "rgba(255,255,255,0.04)",
                 border: `2px solid ${isPicked ? color : "rgba(255,255,255,0.1)"}`,
@@ -124,7 +130,7 @@ export default function DiceDraft({ options, onPick, nodeName, title, subtitle, 
               </div>
 
               {/* Die visual */}
-              <div style={{ padding: "16px 0 8px", display: "flex", flexDirection: "column", alignItems: "center", gap: 8 }}>
+              <div style={{ padding: "10px 0 6px", display: "flex", flexDirection: "column", alignItems: "center", gap: 8 }}>
                 <motion.div
                   animate={cd.rarity === "legendary" ? {
                     boxShadow: [`0 0 12px ${color}66`, `0 0 28px ${color}cc`, `0 0 12px ${color}66`],
@@ -164,7 +170,7 @@ export default function DiceDraft({ options, onPick, nodeName, title, subtitle, 
               </div>
 
               {/* Info */}
-              <div style={{ padding: "0 14px 16px" }}>
+              <div style={{ padding: "0 12px 12px" }}>
                 <div style={{ fontSize: 14, fontWeight: 800, color: "#fff", marginBottom: 3 }}>
                   {def.name}
                 </div>
@@ -176,25 +182,6 @@ export default function DiceDraft({ options, onPick, nodeName, title, subtitle, 
                 </div>
               </div>
 
-              {/* Selected indicator */}
-              <AnimatePresence>
-                {isPicked && (
-                  <motion.div
-                    initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-                    style={{
-                      margin: "0 14px 14px",
-                      padding: "6px 0",
-                      background: `${color}22`,
-                      border: `1px solid ${color}55`,
-                      borderRadius: 8,
-                      textAlign: "center",
-                      fontSize: 12, fontWeight: 700, color,
-                    }}
-                  >
-                    ✓ Selected
-                  </motion.div>
-                )}
-              </AnimatePresence>
             </motion.div>
           );
         })}
@@ -221,6 +208,7 @@ export default function DiceDraft({ options, onPick, nodeName, title, subtitle, 
       >
         {confirmed ? "Adding to collection…" : (confirmText ?? "Add to Collection →")}
       </motion.button>
+      </div>
     </motion.div>
   );
 }

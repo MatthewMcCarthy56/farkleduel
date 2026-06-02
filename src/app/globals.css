@@ -9,4 +9,102 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* Suppress tap flash and enable fast taps on all interactive elements */
+button,
+[role="button"],
+a {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+/* ── Shop scrollable content — hide scrollbar (scrolling still works) ─────── */
+.shop-content {
+  scrollbar-width: none;
+}
+.shop-content::-webkit-scrollbar {
+  display: none;
+}
+
+/* ── Mobile utilities ─────────────────────────────────────────────────────── */
+
+@media (max-width: 640px) {
+  /* Hide desktop-only sidebar panels */
+  .hide-on-mobile {
+    display: none !important;
+  }
+
+  /* Shop tabs — icon-only on narrow screens */
+  .shop-tab-text {
+    display: none;
+  }
+  .shop-tab-btn {
+    padding: 8px 10px !important;
+  }
+
+  /* ScoreBoard — shrink HP number so two boards fit side-by-side */
+  .scoreboard-hp-value {
+    font-size: 20px !important;
+  }
+  .scoreboard-card {
+    padding: 10px 10px !important;
+  }
+
+  /* Campaign map header — allow wrapping */
+  .campaign-map-header {
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+  }
+  .campaign-header-right {
+    gap: 6px !important;
+  }
+  .campaign-coins {
+    padding: 6px 10px !important;
+  }
+  .campaign-coins-amount {
+    font-size: 15px !important;
+  }
+
+  /* Battle layout — tighter spacing on mobile */
+  .gameboard-outer {
+    padding: 8px 16px !important;
+  }
+  .gameboard-column {
+    gap: 10px !important;
+  }
+  .gameboard-ai-area {
+    padding: 8px 12px !important;
+    gap: 8px !important;
+  }
+  .gameboard-human-area {
+    padding: 10px 12px !important;
+    gap: 10px !important;
+  }
+  .gameboard-hints {
+    min-height: 32px !important;
+  }
+
+  /* Hide die/power-up hover tooltip during battle */
+  .gameboard-hover-bar {
+    display: none !important;
+  }
+
+  /* Picker screens (ModifierPicker, PowerUpPicker) — compact on mobile */
+  .picker-inner {
+    padding: 16px !important;
+    gap: 16px !important;
+  }
+  .picker-header-icon {
+    font-size: 32px !important;
+    margin-bottom: 6px !important;
+  }
+  .picker-title {
+    font-size: 20px !important;
+  }
+  .picker-subtitle {
+    font-size: 12px !important;
+    margin-top: 4px !important;
+  }
 }

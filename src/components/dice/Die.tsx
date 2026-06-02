@@ -1131,9 +1131,9 @@ export default function Die({ die, canSelect, isBusting, rollDelay = 0, onClick,
                 key={f}
                 onClick={(e) => { e.stopPropagation(); onWildFacePick!(f); }}
                 style={{
-                  width: 20,
-                  height: 20,
-                  borderRadius: 4,
+                  width: 30,
+                  height: 30,
+                  borderRadius: 6,
                   border: die.wildFace === f
                     ? "2px solid #c4b5fd"
                     : "1px solid rgba(167,139,250,0.35)",
@@ -1141,7 +1141,7 @@ export default function Die({ die, canSelect, isBusting, rollDelay = 0, onClick,
                     ? "#7c3aed"
                     : "rgba(124,58,237,0.15)",
                   color: die.wildFace === f ? "#fff" : "rgba(200,180,255,0.85)",
-                  fontSize: 11,
+                  fontSize: 13,
                   fontWeight: 700,
                   cursor: "pointer",
                   display: "flex",
